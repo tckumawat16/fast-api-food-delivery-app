@@ -1,0 +1,51 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environment
+venv/
+env/
+.venv/
+.env
+
+# Distribution / packaging
+bin/
+build/
+develop-eggs/
+dist/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# Unit test / coverage reports
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+htmlcov/
+
+# Editors and IDEs
+.idea/  # For PyCharm/IntelliJ
+.vscode/ # For VS Code
+*.sw? # Vim temporary files
+*~
+
+# OS-specific files
+.DS_Store # macOS
+Thumbs.db # Windows
+
+# FastAPI-specific or common project files to ignore
+*.log
+*.sqlite
+*.db
+log.txt
+Pipfile.lock # Recommended to include in version control per pypa/pipenv#598, but can be ignored if necessary
