@@ -1,0 +1,30 @@
+image: python:3.11
+
+stages:
+  - install
+  - test
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+before_script:
+  - python -m pip install --upgrade pip
+  - pip install -r requirements.txt
+
+install_dependencies:
+  stage: install
+  script:
+    - echo "✅ Dependencies installed successfully."
+
+test_fastapi:
+  stage: test
+  script:
+    - echo "🚀 Starting FastAPI app for health check..."
+    - uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+    - sleep 5
+    - echo "🔍 Checking /health-status endpoint..."
+    - curl -f http://localhost:8000/health-status
+  after_script:
+    - echo "🏁 Pipeline finished successfully."
