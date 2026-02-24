@@ -1,30 +1,60 @@
-image: python:3.11
+image: python:3.13-slim
+
+services:
+  - name: postgres:15
+    alias: db
+
+variables:
+  # PostgreSQL auto-creation variables (container starts with DB + user ready)
+  POSTGRES_DB: food_delivery_db
+  POSTGRES_USER: toptal_test_user
+  POSTGRES_PASSWORD: Password123
+
+  # Standard Python environment settings
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
 
 stages:
   - install
   - test
 
-variables:
-  PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  PYTHONDONTWRITEBYTECODE: "1"
-  PYTHONUNBUFFERED: "1"
-
 before_script:
+  # Install system dependencies required by psycopg2 and PostgreSQL client
+  - apt-get update && apt-get install -y build-essential libpq-dev curl postgresql-client
   - python -m pip install --upgrade pip
   - pip install -r requirements.txt
 
 install_dependencies:
   stage: install
+  retry: 2
+  timeout: 30m
   script:
-    - echo "✅ Dependencies installed successfully."
+    - echo "Dependencies installed successfully."
 
 test_fastapi:
   stage: test
+  timeout: 30m
   script:
-    - echo "🚀 Starting FastAPI app for health check..."
-    - uvicorn app.main:app --host 0.0.0.0 --port 8000 &
-    - sleep 5
-    - echo "🔍 Checking /health-status endpoint..."
-    - curl -f http://localhost:8000/health-status
+    - echo "Waiting for PostgreSQL to be ready..."
+    - until pg_isready -h db -p 5432 -U $POSTGRES_USER; do sleep 2; done
+
+    - echo "Initializing or updating database schema..."
+    # Run init_db.sql with the app user; existing objects won't cause fatal errors
+    - psql -h db -U $POSTGRES_USER -d $POSTGRES_DB -f init_db.sql || echo "Non-critical SQL errors ignored"
+
+    - echo "Starting FastAPI app..."
+    - uvicorn app.main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+    - sleep 8
+
+    - echo "Checking /health-status endpoint..."
+    - curl -f http://localhost:8000/health-status || (echo "Health check failed" && cat app.log && exit 1)
+
   after_script:
-    - echo "🏁 Pipeline finished successfully."
+    - echo "Pipeline finished successfully."
+
+  artifacts:
+    when: always
+    paths:
+      - app.log
+    expire_in: 1 week

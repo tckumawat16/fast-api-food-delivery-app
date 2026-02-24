@@ -1,11 +1,21 @@
--- Create a database for the Food delivery api service
-CREATE DATABASE food_delivery_db;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_database WHERE datname = 'food_delivery_db') THEN
+    -- Create a database for the Food delivery api service
+        CREATE DATABASE food_delivery_db;
+    END IF;
+END $$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'toptal_test_user') THEN
+        -- Create an application user
+        CREATE USER toptal_test_user WITH PASSWORD 'Password123';
+    END IF;
+END $$;
 
 -- Connect to the new database
 \c food_delivery_db;
-
-Create an application user
-CREATE USER toptal_test_user WITH PASSWORD 'Password123';
 
 -- Grant privileges
 GRANT ALL PRIVILEGES ON DATABASE food_delivery_db TO toptal_test_user;
