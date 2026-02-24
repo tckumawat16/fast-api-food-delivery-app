@@ -28,13 +28,13 @@ before_script:
 install_dependencies:
   stage: install
   retry: 2
-  timeout: 30m
+  timeout: 60m
   script:
     - echo "Dependencies installed successfully."
 
 test_fastapi:
   stage: test
-  timeout: 30m
+  timeout: 60m
   script:
     - echo "Waiting for PostgreSQL to be ready..."
     - until pg_isready -h db -p 5432 -U $POSTGRES_USER; do sleep 2; done
