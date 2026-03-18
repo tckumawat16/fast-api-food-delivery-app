@@ -10,7 +10,13 @@ from .db import engine, Base
 from app.auth import verify_token_dependency
 
 app = FastAPI(title='Delivery API',
-        dependencies=[Depends(verify_token_dependency)])
+            description="API for managing restaurants and users",
+            version="1.0.0",
+            contact={
+                "name": "Admin",
+                "email": "admin@toptal.com"
+            },
+            dependencies=[Depends(verify_token_dependency)])
 
 # Create tables if not created (SQLAlchemy meta)
 Base.metadata.create_all(bind=engine)
