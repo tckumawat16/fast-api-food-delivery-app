@@ -64,6 +64,12 @@ class UserCreate(BaseModel):
     password: constr(min_length=6)
     role: UserRole
 
+class RestaurantOwnerOut(BaseModel):
+    id: int
+    name: str
+    class Config:
+        from_attributes = True
+
 class UserOut(BaseModel):
     """
     User response.
@@ -87,6 +93,7 @@ class Token(BaseModel):
     JWT token response after successful user login.
     """
     access_token: str
+    user_role: Optional[str] = None
 
 class PasswordUpdateRequest(BaseModel):
     email: str
@@ -117,6 +124,7 @@ class RestaurantOut(BaseModel):
 
 class RestaurantList(BaseModel):
     restaurants: List[RestaurantOut]
+    owners: Optional[List[RestaurantOwnerOut]] = None # included only for Admin role when listing restaurants
 
 class RestaurantUpdate(BaseModel):
     name: Optional[constr(min_length=6)] = None

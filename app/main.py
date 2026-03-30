@@ -5,6 +5,7 @@ Run with:
     uvicorn app.main:app --reload
 """
 from fastapi import FastAPI, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from .routers import auth, users, restaurants, meals, orders, coupons
 from .db import engine, Base
 from app.auth import verify_token_dependency
@@ -17,6 +18,14 @@ app = FastAPI(title='Delivery API',
                 "email": "admin@toptal.com"
             },
             dependencies=[Depends(verify_token_dependency)])
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # for dev (later restrict)
+    allow_credentials=True,
+    allow_methods=["*"],  # IMPORTANT
+    allow_headers=["*"],  # IMPORTANT
+)
 
 # Create tables if not created (SQLAlchemy meta)
 Base.metadata.create_all(bind=engine)

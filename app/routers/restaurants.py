@@ -39,6 +39,8 @@ def create_restaurant(
             owner_id = r_in.owner_id
         else:
             msg = "Missing key 'owner_id' in requested payload body for restaurant creation by Admin"
+            if not r_in.owner_id:
+                msg = f"Invalid Owner ID ({r_in.owner_id}) provided."
             raise HTTPException(status_code=400, detail=msg)
 
     rest = models.Restaurant(
@@ -59,6 +61,17 @@ def list_restaurants(request: Request, db: Session = Depends(get_db)):
     - Restaurant Owner: see only their own restaurants.
     """
     current_user = getattr(request.state, "user", None)
+
+    if current_user.role == "Admin":
+        owners_list = [
+            {"id": row.id, "name": row.name}
+            for row in db.query(models.User.id, models.User.name)
+                .filter(models.User.role == "Restaurant Owner",
+                        models.User.is_active)
+                .all()
+        ]
+        return {"restaurants": db.query(models.Restaurant).filter(models.Restaurant.is_active).all(),
+                "owners": owners_list}
 
     if current_user.role == "Restaurant Owner":
         return {"restaurants": db.query(models.Restaurant).filter(

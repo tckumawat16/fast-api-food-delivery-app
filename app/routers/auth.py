@@ -69,4 +69,4 @@ def login(form_data: schemas.UserLogin, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
     token = auth.create_access_token(str(user.id))
-    return {"access_token": f'Bearer {token}'}
+    return {"access_token": f'Bearer {token}', "user_role": user.role}

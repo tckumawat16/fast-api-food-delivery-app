@@ -115,27 +115,6 @@ def create_order(order_in: schemas.OrderCreate, request: Request,
     # Fetch all related meals for this order
     return add_ordered_meals([order], db)[0]
 
-@router.get('/{order_id}', response_model=schemas.OrderOut)
-def get_order(order_id: int, request: Request, db: Session = Depends(get_db)):
-    """
-    Get a specific order by ID.
-    """
-    current_user = getattr(request.state, "user", None)
-    order = db.query(models.Order).filter(models.Order.id == order_id).first()
-    if not order:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail='Order not found')
-    user_role = current_user.role
-    current_user_id = current_user.id
-    # admin can see any order, customer can see only their own orders,\
-        # restaurant owner can see orders for their restaurants
-    if (user_role == "Customer" and order.user_id != current_user_id) or \
-        (user_role == "Restaurant Owner" and order.restaurant.owner_id != current_user_id):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail="Not authorized to view this order.")
-    
-    return add_ordered_meals([order], db)[0]
-
 @router.get('/list', response_model=schemas.OrdersListOut)
 def list_orders(request: Request, db: Session = Depends(get_db)):
     """
@@ -178,6 +157,28 @@ def list_orders(request: Request, db: Session = Depends(get_db)):
     else:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                             detail="Unauthorized role")
+
+@router.get('/{order_id}', response_model=schemas.OrderOut)
+def get_order(order_id: int, request: Request, db: Session = Depends(get_db)):
+    """
+    Get a specific order by ID.
+    """
+    current_user = getattr(request.state, "user", None)
+    order = db.query(models.Order).filter(models.Order.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail='Order not found')
+    user_role = current_user.role
+    current_user_id = current_user.id
+    # admin can see any order, customer can see only their own orders,\
+        # restaurant owner can see orders for their restaurants
+    if (user_role == "Customer" and order.user_id != current_user_id) or \
+        (user_role == "Restaurant Owner" and order.restaurant.owner_id != current_user_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Not authorized to view this order.")
+
+    return add_ordered_meals([order], db)[0]
+
 
 @router.patch('/update-status/{order_id}', response_model=schemas.OrderOut)
 def update_order_status(order_id: int, payload: schemas.OrderStatusUpdate,

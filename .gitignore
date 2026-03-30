@@ -8,6 +8,9 @@ venv/
 env/
 .venv/
 
+# Dependencies
+node_modules/
+
 # Distribution / packaging
 bin/
 build/
